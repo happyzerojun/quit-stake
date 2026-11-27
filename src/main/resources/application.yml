@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: quit-stake
+  datasource:
+    # 파일 DB: 설치 없이 맥·윈도우 모두 동작. 데이터는 ./data 폴더에 남는다.
+    url: jdbc:h2:file:./data/quitstake;AUTO_SERVER=FALSE
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 5   # 8GB 노트북 고려, 소규모 사용자 기준
+  jpa:
+    hibernate:
+      ddl-auto: update        # MVP 단계. 운영 전환 시 Flyway로 바꾼다.
+    open-in-view: false
+  thymeleaf:
+    cache: false
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 20                 # 기본 200 → 메모리 절약
