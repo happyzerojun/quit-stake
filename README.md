@@ -28,6 +28,12 @@
 
 ## ✨ 화면
 
+**▶ 내레이션 시연 영상 (39초, 목소리·배경음 포함)** 이미지를 누르면 영상이 열려요.
+
+[<img src="docs/demo/narrated-poster.jpg" width="640" alt="quit-stake 내레이션 시연 영상 (클릭하면 재생)"/>](docs/demo/narrated.mp4)
+
+**GIF**
+
 `./gradlew bootRun`으로 띄운 앱을 자동으로 조작해 녹화했어요. 도전 만들기 → 오늘 기록(심판 확인 대기) → 심판 링크에서 "안 피웠음" → 씨앗이 새싹으로 자라는 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
 
 <img src="docs/demo/demo.gif" width="360" alt="금연 보증금 시연"/>
