@@ -25,8 +25,15 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v5
+      # Maven Central이 러너에 429(요청 과다)를 돌려줄 때가 있어, 의존성 받기만 따로 최대 3번 시도한다.
+      # 테스트 자체는 아래에서 한 번만 돈다.
+      - name: Resolve dependencies
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew testClasses --no-daemon -q && exit 0; echo "의존성 받기 실패 ($i/3), 30초 뒤 다시"; sleep 30; done
+          exit 1
       - name: Test
-        run: chmod +x gradlew && ./gradlew test --no-daemon
+        run: ./gradlew test --no-daemon
       - name: Test summary
         if: always()
         run: |
