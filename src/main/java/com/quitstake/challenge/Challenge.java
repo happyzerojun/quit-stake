@@ -10,7 +10,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -20,10 +19,7 @@ import jakarta.persistence.Version;
  * 실제 송금은 사용자가 직접 하고 심판이 "받았다"를 확인한다.
  */
 @Entity
-@Table(name = "challenge", indexes = {
-        @Index(name = "uk_challenge_owner_token", columnList = "ownerToken", unique = true),
-        @Index(name = "uk_challenge_buddy_token", columnList = "buddyToken", unique = true)
-})
+@Table(name = "challenge") // 제약·인덱스는 db/migration/V1__init.sql이 정의한다
 public class Challenge {
 
     /** 다시 시작할 때 깎이는 성장 점수. 캐릭터는 죽지 않고 시든다. */

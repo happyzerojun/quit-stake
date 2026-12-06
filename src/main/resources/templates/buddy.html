@@ -1,32 +1,30 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>심판 페이지</title><link rel="stylesheet" href="/style.css"></head>
+<title>심판 화면</title><link rel="stylesheet" href="/style.css"></head>
 <body><main th:with="c=${v.challenge}">
-<h1 th:text="${c.buddyName} + '님은 ' + ${c.nickname} + '의 금연 심판입니다'"></h1>
-<div class="msg" th:if="${msg}" th:text="${msg}"></div>
-<div class="card">
-  <div class="plant" th:classappend="${v.wilted} ? 'wilted'" th:text="${v.stage.emoji}"></div>
-  <p style="text-align:center" class="muted">성장 <b th:text="${v.growthPoints}"></b>점 · 연속 <b th:text="${v.currentStreak}"></b>일 · 보증금 <span th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')}"></span>원</p>
-</div>
+<p class="muted" th:text="${c.buddyName} + '님은 ' + ${c.nickname} + '의 금연 심판입니다.'"></p>
+<div class="msg" th:if="${msg}" th:text="${msg}" role="status"></div>
+<div th:replace="~{parts :: plant(${v})}"></div>
 <div class="card" th:if="${c.active}">
   <h2>확인할 날</h2>
   <p class="muted">직접 보거나 물어보고 판단하세요. 피운 걸 알게 되면 "피웠음"을 누르면 됩니다.</p>
   <table><tr th:each="d : ${v.checks}" th:if="${!d.smoked}">
     <td th:text="${d.checkDate}"></td>
     <td th:if="${d.buddyVerdictClean != null}" th:text="${d.buddyVerdictClean} ? '금연 확인함' : '피움 판정'"></td>
-    <td th:if="${d.buddyVerdictClean == null}" class="row">
+    <td th:if="${d.buddyVerdictClean == null}"><div class="row">
       <form method="post" th:action="@{/b/{t}/verdicts(t=${c.buddyToken})}"><input type="hidden" name="date" th:value="${d.checkDate}"><input type="hidden" name="clean" value="true"><button>안 피웠음</button></form>
-      <form method="post" th:action="@{/b/{t}/verdicts(t=${c.buddyToken})}" onsubmit="return confirm('도전이 실패 처리됩니다. 계속할까요?')"><input type="hidden" name="date" th:value="${d.checkDate}"><input type="hidden" name="clean" value="false"><button class="bad">피웠음</button></form>
-    </td>
+      <form method="post" th:action="@{/b/{t}/verdicts(t=${c.buddyToken})}"><input type="hidden" name="date" th:value="${d.checkDate}"><input type="hidden" name="clean" value="false"><button class="bad">피웠음</button></form>
+    </div></td>
   </tr></table>
   <p th:if="${v.pendingVerdicts == 0}" class="muted">확인할 날이 없습니다.</p>
 </div>
-<div class="card" th:if="${c.status.name() == 'FAILED'}">
-  <h2>보증금 정산</h2>
+<div class="alert" th:if="${c.status.name() == 'FAILED'}">
+  <b>보증금 정산</b>
   <p th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원 → ' + ${c.penaltyTarget}"></p>
   <form th:if="${c.penaltyConfirmedAt == null}" method="post" th:action="@{/b/{t}/penalty-paid(t=${c.buddyToken})}"><button>보낸 것 확인함</button></form>
   <p th:if="${c.penaltyConfirmedAt != null}">정산 확인 완료.</p>
 </div>
-<div class="card" th:if="${c.status.name() == 'COMPLETED'}"><h2>완주했습니다 🎉</h2></div>
+<div class="msg" th:if="${c.status.name() == 'COMPLETED'}"><b>완주했습니다.</b></div>
+<div th:replace="~{parts :: flow(${c})}"></div>
 </main></body></html>

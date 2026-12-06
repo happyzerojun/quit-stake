@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 돈의 흐름: 서비스는 0원 보관. 모든 도전 화면에 같은 그림을 둔다. -->
+<div th:fragment="flow(c)" class="card">
+  <h2>돈은 누구에게 가나요?</h2>
+  <div class="flow" aria-label="돈의 흐름">
+    <div class="box"><b th:text="${c.nickname} + '의 지갑'"></b><span th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원 그대로'"></span></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box zero"><b>이 서비스</b>0원 보관</div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="box to"><b>실패하면</b><span th:text="${c.penaltyTarget}"></span></div>
+  </div>
+  <p class="muted">성공하면 돈은 한 번도 움직이지 않습니다. 실패하면 본인이 직접 보내고, 심판이 "보낸 것 확인"을 누릅니다. 운영자는 돈을 받지도 보관하지도 않습니다.</p>
+</div>
+
+<div th:fragment="plant(v)" class="card">
+  <div class="plant" th:utext="${@plantSvg.render(v.stage, v.wilted)}"></div>
+  <h1 class="center" th:text="${v.challenge.nickname} + '의 ' + ${v.stage.label} + (${v.wilted} ? ' (시듦)' : '')"></h1>
+  <div class="stats">
+    <div><b th:text="${v.growthPoints}"></b>성장 점수</div>
+    <div><b th:text="${v.currentStreak}"></b>연속 확인일</div>
+    <div><b th:text="${v.daysLeft()}"></b>남은 날</div>
+  </div>
+  <p class="muted center" th:if="${v.pointsToNext > 0 and !v.wilted}" th:text="'다음 단계까지 확인된 금연 ' + ${v.pointsToNext} + '일'"></p>
+  <p class="muted center" th:if="${v.wilted and v.challenge.status.name() != 'FAILED'}">지난번에 시들었지만 다시 자라는 중입니다.</p>
+</div>
+</body></html>

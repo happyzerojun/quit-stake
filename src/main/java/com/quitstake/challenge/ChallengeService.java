@@ -8,6 +8,9 @@ import java.util.Base64;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+
+import com.quitstake.metrics.EventRecorder;
+import com.quitstake.metrics.EventType;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -18,11 +21,14 @@ public class ChallengeService {
     private final ChallengeRepository challenges;
     private final DailyCheckRepository checks;
     private final Clock clock;
+    private final EventRecorder events;
 
-    public ChallengeService(ChallengeRepository challenges, DailyCheckRepository checks, Clock clock) {
+    public ChallengeService(ChallengeRepository challenges, DailyCheckRepository checks, Clock clock,
+                            EventRecorder events) {
         this.challenges = challenges;
         this.checks = checks;
         this.clock = clock;
+        this.events = events;
     }
 
     public record CreateCommand(String nickname, String buddyName, int durationDays, int stakeAmount,
@@ -34,7 +40,9 @@ public class ChallengeService {
         Challenge c = new Challenge(newToken(), newToken(), cmd.nickname().trim(), cmd.buddyName().trim(),
                 today(), cmd.durationDays(), cmd.stakeAmount(), cmd.penaltyTarget().trim(), method,
                 0, null, Instant.now(clock));
-        return challenges.save(c);
+        Challenge saved = challenges.save(c);
+        events.record(saved.getId(), EventType.CHALLENGE_CREATED);
+        return saved;
     }
 
     /**
@@ -43,7 +51,7 @@ public class ChallengeService {
      */
     @Transactional
     public void checkIn(String ownerToken, LocalDate date, boolean smoked) {
-        Challenge c = byOwner(ownerToken);
+        Challenge c = challenges.findByOwnerTokenForWrite(ownerToken).orElseThrow(NotFoundException::new);
         if (!c.isActive()) throw new ChallengeException("이미 끝난 도전입니다.");
         LocalDate today = today();
         if (!(date.equals(today) || date.equals(today.minusDays(1)))) {
@@ -53,33 +61,52 @@ public class ChallengeService {
             throw new ChallengeException("도전 기간 밖의 날짜입니다.");
         }
         if (checks.findByChallengeIdAndCheckDate(c.getId(), date).isPresent()) {
-            throw new ChallengeException("이미 기록한 날입니다.");
+            throw new ChallengeException(ChallengeException.Code.DUPLICATE, "이미 기록한 날입니다.");
         }
         checks.saveAndFlush(new DailyCheck(c.getId(), date, smoked, Instant.now(clock)));
-        if (smoked) c.fail(date);
+        events.record(c.getId(), EventType.CHECKED_IN);
+        if (smoked) {
+            c.fail(date);
+            events.record(c.getId(), EventType.CHALLENGE_FAILED);
+        }
     }
 
     /** 심판 판정. "피웠다"로 판정하면 도전은 실패한다. */
     @Transactional
     public void judge(String buddyToken, LocalDate date, boolean clean) {
-        Challenge c = byBuddy(buddyToken);
+        Challenge c = challenges.findByBuddyTokenForWrite(buddyToken).orElseThrow(NotFoundException::new);
         if (!c.isActive()) throw new ChallengeException("이미 끝난 도전입니다.");
         DailyCheck check = checks.findByChallengeIdAndCheckDate(c.getId(), date)
                 .orElseThrow(() -> new ChallengeException("그날 본인 기록이 아직 없습니다."));
         if (check.isSmoked()) throw new ChallengeException("본인이 이미 피웠다고 기록한 날입니다.");
         check.judge(clean, Instant.now(clock));
-        if (!clean) c.fail(date);
+        events.record(c.getId(), EventType.VERDICT_GIVEN);
+        if (!clean) {
+            c.fail(date);
+            events.record(c.getId(), EventType.CHALLENGE_FAILED);
+        }
     }
 
     /** 실패 후 보증금이 약속한 곳으로 갔는지 심판이 확인한다. 돈 자체는 서비스를 거치지 않는다. */
     @Transactional
     public void confirmPenaltyPaid(String buddyToken) {
         Challenge c = byBuddy(buddyToken);
+        if (c.getPenaltyConfirmedAt() != null) return; // 두 번 눌러도 한 번만 기록
         try {
             c.confirmPenaltyPaid(Instant.now(clock));
         } catch (IllegalStateException e) {
             throw new ChallengeException(e.getMessage());
         }
+        events.record(c.getId(), EventType.PENALTY_CONFIRMED);
+    }
+
+    /**
+     * 프리미엄 "가짜 문". 결제는 하지 않고 관심만 기록한다(사업자등록 전, 2027-03 이후 실제 결제 검토).
+     */
+    @Transactional
+    public void recordPremiumInterest(String ownerToken) {
+        Challenge c = byOwner(ownerToken);
+        events.record(c.getId(), EventType.PREMIUM_INTEREST);
     }
 
     /**
@@ -93,13 +120,19 @@ public class ChallengeService {
         if (prev.getStatus() == ChallengeStatus.FAILED && prev.getPenaltyConfirmedAt() == null) {
             throw new ChallengeException("심판이 보증금 정산을 확인해야 다시 시작할 수 있습니다.");
         }
+        if (challenges.existsByPreviousId(prev.getId())) {
+            throw new ChallengeException(ChallengeException.Code.DUPLICATE, "이미 다시 시작한 도전입니다. 새 링크를 확인해 주세요.");
+        }
         int points = view(prev).growthPoints();
         int carried = prev.getStatus() == ChallengeStatus.FAILED
                 ? Math.max(0, points - Challenge.RELAPSE_PENALTY_POINTS) : points;
         Challenge next = new Challenge(newToken(), newToken(), prev.getNickname(), prev.getBuddyName(),
                 today(), prev.getDurationDays(), prev.getStakeAmount(), prev.getPenaltyTarget(),
                 prev.getVerificationMethod(), carried, prev.getId(), Instant.now(clock));
-        return challenges.save(next);
+        // previous_id UNIQUE 제약이 동시 재시작을 최종적으로 막는다(flush로 이 트랜잭션 안에서 바로 확인).
+        Challenge saved = challenges.saveAndFlush(next);
+        events.record(saved.getId(), EventType.CHALLENGE_RESTARTED);
+        return saved;
     }
 
     @Transactional
@@ -117,6 +150,7 @@ public class ChallengeService {
         ChallengeView v = view(c);
         if (c.isActive() && today().isAfter(c.endDate()) && v.pendingVerdicts() == 0) {
             c.complete();
+            events.record(c.getId(), EventType.CHALLENGE_COMPLETED);
         }
         return v;
     }

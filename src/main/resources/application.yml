@@ -10,7 +10,7 @@ spring:
       maximum-pool-size: 5   # 8GB 노트북 고려, 소규모 사용자 기준
   jpa:
     hibernate:
-      ddl-auto: update        # MVP 단계. 운영 전환 시 Flyway로 바꾼다.
+      ddl-auto: validate      # 스키마는 Flyway 마이그레이션(db/migration)만 바꾼다.
     open-in-view: false
   thymeleaf:
     cache: false
@@ -19,3 +19,6 @@ server:
   tomcat:
     threads:
       max: 20                 # 기본 200 → 메모리 절약
+quitstake:
+  # 운영 지표 화면 키. 비어 있으면 지표 화면은 항상 401. 환경 변수 ADMIN_KEY로 넣는다.
+  admin-key: ${ADMIN_KEY:}

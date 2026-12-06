@@ -17,6 +17,8 @@ import com.quitstake.challenge.Challenge;
 import com.quitstake.challenge.ChallengeService;
 import com.quitstake.challenge.ChallengeService.CreateCommand;
 import com.quitstake.challenge.VerificationMethod;
+import com.quitstake.metrics.AdminKey;
+import com.quitstake.metrics.MetricsService;
 
 import jakarta.validation.Valid;
 
@@ -28,9 +30,13 @@ import jakarta.validation.Valid;
 public class ChallengeController {
 
     private final ChallengeService service;
+    private final MetricsService metrics;
+    private final AdminKey adminKey;
 
-    public ChallengeController(ChallengeService service) {
+    public ChallengeController(ChallengeService service, MetricsService metrics, AdminKey adminKey) {
         this.service = service;
+        this.metrics = metrics;
+        this.adminKey = adminKey;
     }
 
     @GetMapping("/")
@@ -64,6 +70,38 @@ public class ChallengeController {
         service.checkIn(token, date, smoked);
         ra.addFlashAttribute("msg", smoked ? "기록했습니다. 보증금 약속을 지켜 주세요." : "기록했습니다. 심판 확인을 기다립니다.");
         return "redirect:/c/" + token;
+    }
+
+    @GetMapping("/c/{token}/confirm-smoked")
+    public String confirmSmoked(@PathVariable String token, Model model) {
+        model.addAttribute("v", service.viewForOwner(token));
+        return "confirm-smoked";
+    }
+
+    /** 프리미엄 가짜 문: 결제 없이 관심만 기록하고 안내 화면을 보여 준다. */
+    @PostMapping("/c/{token}/premium")
+    public String premium(@PathVariable String token, Model model) {
+        service.recordPremiumInterest(token);
+        model.addAttribute("token", token);
+        return "premium";
+    }
+
+    @GetMapping("/admin/metrics")
+    public String adminForm() {
+        return "admin-login";
+    }
+
+    /** 키는 URL에 남지 않도록 POST 본문으로 받는다. */
+    @PostMapping("/admin/metrics")
+    public String adminMetrics(@RequestParam(defaultValue = "") String key, Model model,
+                               jakarta.servlet.http.HttpServletResponse response) {
+        if (!adminKey.matches(key)) {
+            response.setStatus(401);
+            model.addAttribute("error", true);
+            return "admin-login";
+        }
+        model.addAttribute("m", metrics.current());
+        return "admin-metrics";
     }
 
     @PostMapping("/c/{token}/restart")

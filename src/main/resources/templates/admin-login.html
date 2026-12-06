@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검증 지표</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<form class="card" method="post" action="/admin/metrics">
+  <h2>운영자 확인</h2>
+  <label for="key">관리자 키</label><input id="key" name="key" type="password" autocomplete="off" required>
+  <p class="err" th:if="${error}">키가 맞지 않거나 서버에 ADMIN_KEY가 설정되지 않았습니다.</p>
+  <button>지표 보기</button>
+</form>
+</main></body></html>

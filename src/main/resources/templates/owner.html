@@ -1,43 +1,36 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내 금연</title><link rel="stylesheet" href="/style.css"></head>
+<title>내 금연 화분</title><link rel="stylesheet" href="/style.css"></head>
 <body><main th:with="c=${v.challenge}">
 <p class="muted">이 주소가 곧 내 열쇠입니다. 즐겨찾기하고 남에게 주지 마세요.</p>
-<div class="msg" th:if="${msg}" th:text="${msg}"></div>
-<div class="card">
-  <div class="plant" th:classappend="${v.wilted} ? 'wilted'" th:text="${v.stage.emoji}"></div>
-  <h1 style="text-align:center" th:text="${c.nickname} + '의 ' + ${v.stage.label}"></h1>
-  <p style="text-align:center" class="muted">
-    성장 <b th:text="${v.growthPoints}"></b>점 · 연속 <b th:text="${v.currentStreak}"></b>일
-    <span th:if="${v.pointsToNext > 0}"> · 다음 단계까지 <b th:text="${v.pointsToNext}"></b>일</span>
-  </p>
-  <p style="text-align:center" class="muted" th:if="${v.wilted and c.status.name() != 'FAILED'}">지난번에 시들었지만 다시 자라는 중입니다.</p>
-</div>
+<div class="msg" th:if="${msg}" th:text="${msg}" role="status"></div>
+<div th:replace="~{parts :: plant(${v})}"></div>
 
 <div class="card" th:if="${c.active}">
   <h2>오늘 기록</h2>
-  <p class="muted">남은 기간 <span th:text="${v.daysLeft()}"></span>일 · 걸린 보증금 <span th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')}"></span>원</p>
+  <p class="muted" th:text="'걸린 보증금 ' + ${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원'"></p>
   <div th:if="${!v.checkedToday}" class="row">
     <form method="post" th:action="@{/c/{t}/checkins(t=${c.ownerToken})}"><input type="hidden" name="date" th:value="${v.today}"><input type="hidden" name="smoked" value="false"><button>오늘 안 피웠어요</button></form>
-    <form method="post" th:action="@{/c/{t}/checkins(t=${c.ownerToken})}" onsubmit="return confirm('피웠다고 기록하면 이번 도전은 실패합니다. 계속할까요?')"><input type="hidden" name="date" th:value="${v.today}"><input type="hidden" name="smoked" value="true"><button class="bad">피웠어요</button></form>
+    <form method="get" th:action="@{/c/{t}/confirm-smoked(t=${c.ownerToken})}"><button class="bad">피웠어요</button></form>
   </div>
   <p th:if="${v.checkedToday}">오늘은 기록했습니다.</p>
-  <form th:if="${v.canCheckYesterday}" method="post" th:action="@{/c/{t}/checkins(t=${c.ownerToken})}"><input type="hidden" name="date" th:value="${v.today.minusDays(1)}"><input type="hidden" name="smoked" value="false"><button>어제도 안 피웠어요(깜빡한 기록)</button></form>
-  <p class="muted" th:if="${v.pendingVerdicts > 0}">심판 확인 대기 <span th:text="${v.pendingVerdicts}"></span>일. 확인돼야 성장 점수로 인정됩니다.</p>
+  <form th:if="${v.canCheckYesterday}" method="post" th:action="@{/c/{t}/checkins(t=${c.ownerToken})}"><input type="hidden" name="date" th:value="${v.today.minusDays(1)}"><input type="hidden" name="smoked" value="false"><button class="ghost">어제도 안 피웠어요(깜빡한 기록)</button></form>
+  <p class="muted" th:if="${v.pendingVerdicts > 0}" th:text="'심판 확인 대기 ' + ${v.pendingVerdicts} + '일. 확인돼야 성장 점수로 인정됩니다.'"></p>
 </div>
 
-<div class="card" th:if="${c.status.name() == 'FAILED'}">
-  <h2>이번 도전은 실패했습니다</h2>
-  <p>약속대로 <b th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원'"></b>을 <b th:text="${c.penaltyTarget}"></b>(으)로 보내 주세요.</p>
+<div class="alert" th:if="${c.status.name() == 'FAILED'}">
+  <b>이번 도전은 시들었습니다.</b>
+  <p th:text="'약속: ' + ${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원 → ' + ${c.penaltyTarget} + '. 본인이 직접 보내 주세요.'"></p>
   <p class="muted" th:if="${c.penaltyConfirmedAt == null}">심판이 정산을 확인하면 다시 시작할 수 있습니다. 성장 점수는 3점만 깎이고 이어집니다.</p>
-  <form th:if="${c.penaltyConfirmedAt != null}" method="post" th:action="@{/c/{t}/restart(t=${c.ownerToken})}"><button>다시 시작</button></form>
+  <form th:if="${c.penaltyConfirmedAt != null}" method="post" th:action="@{/c/{t}/restart(t=${c.ownerToken})}"><button>다시 심기</button></form>
 </div>
-<div class="card" th:if="${c.status.name() == 'COMPLETED'}">
-  <h2>완주했습니다 🎉</h2>
-  <p>아낀 담뱃값 약 <b th:text="${#numbers.formatInteger(v.savedMoney(),1,'COMMA')}"></b>원(하루 4,500원 가정).</p>
+<div class="msg" th:if="${c.status.name() == 'COMPLETED'}">
+  <b>완주했습니다.</b> 보증금은 그대로 내 지갑에 있습니다. 아낀 담뱃값 약 <span th:text="${#numbers.formatInteger(v.savedMoney(),1,'COMMA')}"></span>원(하루 4,500원 가정).
   <form method="post" th:action="@{/c/{t}/restart(t=${c.ownerToken})}"><button>다음 도전 이어가기</button></form>
 </div>
+
+<div th:replace="~{parts :: flow(${c})}"></div>
 
 <div class="card">
   <h2>심판에게 보낼 링크</h2>
@@ -47,10 +40,17 @@
 </div>
 
 <div class="card">
+  <h2>프리미엄 (준비 중)</h2>
+  <p class="muted">심판 여러 명, 밤 10시 기록 알림, 지난 도전 기록 보관. 월 3,000원 예정.</p>
+  <form method="post" th:action="@{/c/{t}/premium(t=${c.ownerToken})}"><button class="ghost">프리미엄 미리 보기</button></form>
+</div>
+
+<div class="card">
   <h2>기록</h2>
   <table><tr th:each="d : ${v.checks}">
     <td th:text="${d.checkDate}"></td>
     <td th:text="${d.smoked} ? '피움' : (${d.buddyVerdictClean == null} ? (${c.verificationMethod.name() == 'SELF'} ? '금연' : '확인 대기') : (${d.buddyVerdictClean} ? '금연 확인' : '심판: 피움'))"></td>
   </tr></table>
+  <p class="muted" th:if="${v.checks.isEmpty()}">아직 기록이 없습니다.</p>
 </div>
 </main></body></html>

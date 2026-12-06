@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import com.quitstake.challenge.ChallengeException;
 import com.quitstake.challenge.NotFoundException;
 
-@ControllerAdvice
+/** 화면(Thymeleaf) 컨트롤러 전용. API 오류는 api.ApiErrorHandler가 JSON으로 처리한다. */
+@ControllerAdvice(assignableTypes = ChallengeController.class)
 public class ErrorAdvice {
 
     @ExceptionHandler(ChallengeException.class)
