@@ -17,6 +17,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import com.quitstake.metrics.Metrics;
+import com.quitstake.metrics.MetricsService;
+import com.quitstake.support.DbCleaner;
 
 import com.quitstake.challenge.ChallengeService.CreateCommand;
 
@@ -34,11 +39,12 @@ class ChallengeServiceTest {
     @Autowired ChallengeRepository challenges;
     @Autowired DailyCheckRepository checks;
     @Autowired MutableClock clock;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired MetricsService metrics;
 
     @BeforeEach
     void reset() {
-        checks.deleteAll();
-        challenges.deleteAll();
+        DbCleaner.clean(jdbc);
         clock.set(DAY1);
     }
 
@@ -153,6 +159,65 @@ class ChallengeServiceTest {
     @Test
     void 없는_링크는_NotFound() {
         assertThatThrownBy(() -> service.viewForOwner("nope")).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void 재시작을_두번_해도_새_도전은_하나() {
+        Challenge c = create(VerificationMethod.SELF, 14);
+        service.checkIn(c.getOwnerToken(), DAY1, true);
+        service.confirmPenaltyPaid(c.getBuddyToken());
+        service.restart(c.getOwnerToken());
+        assertThatThrownBy(() -> service.restart(c.getOwnerToken()))
+                .isInstanceOf(ChallengeException.class)
+                .extracting("code").isEqualTo(ChallengeException.Code.DUPLICATE);
+        assertThat(challenges.count()).isEqualTo(2);
+    }
+
+    @Test
+    void 정산확인을_두번_눌러도_이벤트는_한번() {
+        Challenge c = create(VerificationMethod.SELF, 14);
+        service.checkIn(c.getOwnerToken(), DAY1, true);
+        service.confirmPenaltyPaid(c.getBuddyToken());
+        service.confirmPenaltyPaid(c.getBuddyToken());
+        assertThat(jdbc.queryForObject("select count(*) from event_log where type='PENALTY_CONFIRMED'", Long.class)).isEqualTo(1);
+    }
+
+    @Test
+    void 지표는_이벤트에서_계산된다() {
+        Challenge a = create(VerificationMethod.SELF, 7);
+        Challenge b = create(VerificationMethod.SELF, 7);
+        service.checkIn(b.getOwnerToken(), DAY1, true);
+        service.confirmPenaltyPaid(b.getBuddyToken());
+        service.recordPremiumInterest(a.getOwnerToken());
+        service.recordPremiumInterest(a.getOwnerToken()); // 같은 도전 두 번 클릭은 1로 센다
+        for (int i = 0; i < 7; i++) {
+            service.checkIn(a.getOwnerToken(), DAY1.plusDays(i), false);
+            clock.plusDays(1);
+        }
+        service.viewForOwner(a.getOwnerToken()); // 기간 종료 → 완주 처리
+
+        Metrics m = metrics.current();
+        assertThat(m.challengesCreated()).isEqualTo(2);
+        assertThat(m.completed()).isEqualTo(1);
+        assertThat(m.failed()).isEqualTo(1);
+        assertThat(m.completionRate()).isEqualTo(0.5);
+        assertThat(m.penaltyRate()).isEqualTo(1.0);
+        assertThat(m.premiumRate()).isEqualTo(0.5);
+    }
+
+    /** 업무가 롤백되면 이벤트도 같이 사라진다(규칙 위반으로 실패한 기록은 지표에 안 남음). */
+    @Test
+    void 실패한_요청은_이벤트를_남기지_않는다() {
+        Challenge c = create(VerificationMethod.SELF, 14);
+        service.checkIn(c.getOwnerToken(), DAY1, false);
+        assertThatThrownBy(() -> service.checkIn(c.getOwnerToken(), DAY1, false)).isInstanceOf(ChallengeException.class);
+        assertThat(jdbc.queryForObject("select count(*) from event_log where type='CHECKED_IN'", Long.class)).isEqualTo(1);
+    }
+
+    @Test
+    void DB_CHECK_제약이_범위밖_보증금을_막는다() {
+        assertThatThrownBy(() -> service.create(new CreateCommand("a", "b", 14, 500, "x", VerificationMethod.SELF)))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 
     @Test

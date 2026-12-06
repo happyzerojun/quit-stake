@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>검증 지표</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<div class="card">
+  <h2>검증 지표</h2>
+  <p class="muted" th:text="'판단은 도전 20개 이후. 지금 ' + ${m.challengesCreated} + '개.'"></p>
+  <table>
+    <tr><th>지표</th><th>값</th><th>성공 / 중단</th></tr>
+    <tr><td>14일 완주율</td><td th:text="${m.completionRateText()}"></td><td>40% 이상 / 20% 미만</td></tr>
+    <tr><td>정산 이행률</td><td th:text="${m.penaltyRateText()}"></td><td>70% 이상 / 30% 미만</td></tr>
+    <tr><td>프리미엄 관심률</td><td th:text="${m.premiumRateText()}"></td><td>10% 이상 / 3% 미만</td></tr>
+  </table>
+  <table>
+    <tr><td>생성</td><td th:text="${m.challengesCreated}"></td></tr>
+    <tr><td>완주</td><td th:text="${m.completed}"></td></tr>
+    <tr><td>실패</td><td th:text="${m.failed}"></td></tr>
+    <tr><td>정산 확인</td><td th:text="${m.penaltyConfirmed}"></td></tr>
+    <tr><td>기록 건수</td><td th:text="${m.checkIns}"></td></tr>
+  </table>
+</div>
+</main></body></html>

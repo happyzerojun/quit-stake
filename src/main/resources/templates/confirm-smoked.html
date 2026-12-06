@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피웠다고 기록하기</title><link rel="stylesheet" href="/style.css"></head>
+<body><main th:with="c=${v.challenge}">
+<div class="card">
+  <h2>피웠다고 기록할까요?</h2>
+  <p>이번 도전은 끝나고 화분이 시듭니다. 약속대로 <b th:text="${#numbers.formatInteger(c.stakeAmount,1,'COMMA')} + '원'"></b>을 <b th:text="${c.penaltyTarget}"></b>(으)로 직접 보내야 합니다.</p>
+  <div class="row">
+    <form method="post" th:action="@{/c/{t}/checkins(t=${c.ownerToken})}"><input type="hidden" name="date" th:value="${v.today}"><input type="hidden" name="smoked" value="true"><button class="bad">네, 피웠어요</button></form>
+    <a th:href="@{/c/{t}(t=${c.ownerToken})}">취소</a>
+  </div>
+</div>
+</main></body></html>

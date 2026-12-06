@@ -1,0 +1,292 @@
+<title>새싹 금연 내기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 한 줄 세로 흐름(폰 우선). 위에 "돈의 흐름", 아래에 모두의 화분 보드 → 화분 상세 */
+:root{
+  --bg:#eef3ee; --card:#ffffff; --fg:#1c2a21; --muted:#5f6f64; --line:#d5dfd6;
+  --leaf:#3c8a4b; --leaf2:#7cbf5a; --soil:#7a5a3a; --pot:#b5694a; --warn:#c2412d; --warn-bg:#fbe9e5; --ok-bg:#e3f1e2; --sky:#2f6f9f;
+  --font-display:"Jua","Noto Sans KR",system-ui,sans-serif; --font-body:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b231e;--fg:#e6efe8;--muted:#9fb0a4;--line:#2c3830;--leaf:#5fb36f;--leaf2:#8fd46b;--soil:#9a7650;--pot:#c97e5d;--warn:#ff8a73;--warn-bg:#3a201b;--ok-bg:#1f3322;--sky:#7fb6df;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b231e;--fg:#e6efe8;--muted:#9fb0a4;--line:#2c3830;--leaf:#5fb36f;--leaf2:#8fd46b;--soil:#9a7650;--pot:#c97e5d;--warn:#ff8a73;--warn-bg:#3a201b;--ok-bg:#1f3322;--sky:#7fb6df;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.6}
+.wrap{max-width:600px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--font-display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:1.9rem}h2{font-size:1.25rem}
+.banner{background:var(--ok-bg);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.muted{color:var(--muted);font-size:.88rem}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center}
+.flow .box{border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;font-size:.85rem;min-width:0;word-break:keep-all}
+.flow .box b{display:block;font-size:.95rem}
+.flow .zero{border-style:dashed;color:var(--muted)}
+.flow .to{border-color:var(--warn);background:var(--warn-bg)}
+.arrow{color:var(--muted);font-size:1.1rem}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.pot:hover,.pot:focus-visible{border-color:var(--leaf);outline:none}
+.pot svg{width:100%;max-width:110px;height:auto}
+.pot .name{font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.btn{font:inherit;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--leaf);color:#fff;font-weight:700}
+button.btn.bad{background:var(--warn)}
+button.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line);font-weight:500}
+button.btn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.btn[disabled]{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.tabs button{flex:1;font:inherit;background:transparent;border:0;padding:9px;cursor:pointer;color:var(--fg)}
+.tabs button[aria-selected="true"]{background:var(--leaf);color:#fff;font-weight:700}
+label{font-size:.88rem;font-weight:500}
+input,select{font:inherit;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.field{display:flex;flex-direction:column;gap:4px}
+.big-plant{display:flex;justify-content:center}
+.big-plant svg{width:220px;max-width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px 4px}
+.stats b{display:block;font-family:var(--font-display);font-size:1.4rem;font-weight:400;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;background:var(--bg);color:var(--muted);font-variant-numeric:tabular-nums}
+.day.clean{background:var(--leaf2);color:#14301a;font-weight:700}
+.day.wait{background:transparent;border:1.5px dashed var(--leaf)}
+.day.smoke{background:var(--warn);color:#fff}
+.day.today{outline:2px solid var(--sky)}
+.alert{background:var(--warn-bg);border-radius:10px;padding:12px}
+.okmsg{background:var(--ok-bg);border-radius:10px;padding:10px 12px}
+.confirm{border:1.5px solid var(--warn);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+a.back{color:var(--sky);cursor:pointer;text-decoration:underline;background:none;border:0;font:inherit;padding:0;align-self:flex-start}
+@media (max-width:420px){.flow{grid-template-columns:1fr;}.arrow{transform:rotate(90deg)}}
+@media (prefers-reduced-motion:no-preference){.grow{animation:pop .5s ease-out}@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}}
+</style>
+
+<div class="wrap" id="app">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <h1>새싹 금연 내기</h1>
+    <p class="muted" style="margin:0">보증금을 걸고, 심판(친구)이 확인한 날만큼 화분이 자랍니다.</p>
+  </header>
+  <div class="banner"><b>데모입니다.</b> 실제 돈은 받지도, 보내지도 않습니다. 금액과 "실패하면 보낼 곳"을 기록만 합니다.</div>
+  <div id="view"><div class="card"><p class="muted">불러오는 중…</p></div></div>
+  <p class="muted" id="mode"></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const STAGES=[{min:0,name:"씨앗"},{min:1,name:"새싹"},{min:3,name:"떡잎"},{min:7,name:"묘목"},{min:14,name:"나무"},{min:30,name:"숲"}];
+const PENALTY=3, PACK=4500;
+const $view=document.getElementById("view"), $mode=document.getElementById("mode");
+let store=null, items={}, ui={screen:"board", id:null, tab:"me", msg:"", confirm:null, busy:false};
+let me="local";
+
+/* ---------- 날짜 유틸 ---------- */
+function seoulToday(){const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10);}
+function addDays(s,n){const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function diff(a,b){return Math.round((new Date(a+"T00:00:00Z")-new Date(b+"T00:00:00Z"))/864e5);}
+function fmt(n){return Number(n).toLocaleString("ko-KR");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* ---------- 계산 ---------- */
+function todayOf(c){return addDays(seoulToday(),c.offset||0);}
+function endOf(c){return addDays(c.startDay,c.days-1);}
+function derive(c){
+  const checks=c.checks||{}; const t=todayOf(c);
+  let clean=0,pending=0;
+  for(const k in checks){const x=checks[k]; if(!x.smoked&&x.verdict===true)clean++; if(!x.smoked&&x.verdict==null)pending++;}
+  let streak=0; for(let d=t;;d=addDays(d,-1)){const x=checks[d]; if(x&&!x.smoked&&x.verdict===true){streak++;continue;} if(d===t&&!x)continue; break;}
+  const points=(c.carried||0)+clean;
+  let si=0; STAGES.forEach((s,i)=>{if(points>=s.min)si=i;});
+  const next=STAGES[si+1]; let status=c.status;
+  if(status==="active"&&t>endOf(c)&&pending===0)status="done";
+  const wilted=status==="failed"||(!!c.prevId&&clean===0);
+  return {t,clean,pending,streak,points,stage:STAGES[si],stageIndex:si,toNext:next?next.min-points:0,status,wilted,
+    dayNo:Math.min(c.days,Math.max(1,diff(t,c.startDay)+1)),
+    canToday:status==="active"&&!checks[t]&&t<=endOf(c),
+    canYesterday:status==="active"&&!checks[addDays(t,-1)]&&addDays(t,-1)>=c.startDay&&addDays(t,-1)<=endOf(c)};
+}
+
+/* ---------- 화분 그림(SVG) ---------- */
+function plantSVG(si,wilted,seed){
+  const leaf=wilted?"#9a9b7a":"var(--leaf)", leaf2=wilted?"#b5b48f":"var(--leaf2)";
+  const droop=wilted?18:0; let g="";
+  const pot='<path d="M40 150 L160 150 L148 196 L52 196 Z" fill="var(--pot)"/><rect x="34" y="140" width="132" height="14" rx="4" fill="var(--pot)"/><ellipse cx="100" cy="142" rx="60" ry="6" fill="var(--soil)"/>';
+  const L=(x,y,ang,len,col)=>`<g transform="translate(${x} ${y}) rotate(${ang+(ang<0?-droop:droop)})"><path d="M0 0 C ${len*.35} ${-len*.45} ${len*.85} ${-len*.35} ${len} 0 C ${len*.8} ${len*.3} ${len*.3} ${len*.25} 0 0 Z" fill="${col}"/></g>`;
+  if(si===0){g='<ellipse cx="100" cy="138" rx="9" ry="6" fill="#8b6a43"/><path d="M100 132 q2 -6 6 -8" stroke="var(--leaf2)" stroke-width="3" fill="none" stroke-linecap="round"/>';}
+  else if(si<=3){
+    const h=[0,30,52,80][si]; g+=`<path d="M100 140 C 98 ${140-h*.4} 103 ${140-h*.7} 100 ${140-h}" stroke="${leaf}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const pairs=si; for(let i=0;i<pairs;i++){const y=140-h+i*(h/(pairs+0.5))+4; g+=L(100,y,-150+i*8,26-i*2,i%2?leaf:leaf2)+L(100,y+6,-30-i*8,26-i*2,i%2?leaf2:leaf);}
+  } else {
+    const trees=si===5?[[60,.7],[140,.7],[100,1]]:[[100,1]];
+    trees.forEach(([x,s])=>{const top=140-100*s;
+      g+=`<path d="M${x-6*s} 140 L${x-4*s} ${top+40*s} L${x+4*s} ${top+40*s} L${x+6*s} 140 Z" fill="#6b4a2e"/>`;
+      g+=`<circle cx="${x}" cy="${top+20*s}" r="${32*s}" fill="${leaf}"/><circle cx="${x-20*s}" cy="${top+34*s}" r="${22*s}" fill="${leaf2}"/><circle cx="${x+20*s}" cy="${top+30*s}" r="${24*s}" fill="${leaf2}"/>`;});
+  }
+  const sad=wilted?'<path d="M80 172 q20 -10 40 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M80 166 q20 12 40 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${STAGES[si].name}${wilted?" (시듦)":""}">${pot}${g}<circle cx="84" cy="160" r="3" fill="#fff"/><circle cx="116" cy="160" r="3" fill="#fff"/>${sad}</svg>`;
+}
+
+/* ---------- 저장소: 공유 DB 또는 이 브라우저 ---------- */
+const LKEY="qs-demo-v1";
+function localStore(){
+  let data={}; try{data=JSON.parse(localStorage.getItem(LKEY)||"{}");}catch(e){}
+  let cb=null; const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(data));}catch(e){} cb&&cb({...data});};
+  return {shared:false,
+    listen(f){cb=f;f({...data});},
+    async create(obj){const id=Math.random().toString(36).slice(2,10);data[id]={...obj,id};save();return id;},
+    async update(id,patch){const cur=data[id]; for(const k in patch){ if(k==="checks"){cur.checks=cur.checks||{}; for(const d in patch.checks){cur.checks[d]={...(cur.checks[d]||{}),...patch.checks[d]};}} else cur[k]=patch[k]; } save();}};
+}
+function dbStore(db){
+  const col=db.collection("challenges");
+  return {shared:true,
+    listen(f,err){return col.onSnapshot(s=>{const o={}; s.docs.forEach(d=>{o[d.id]={...d.data(),id:d.id};}); f(o);},err);},
+    async create(obj){const ref=col.doc(); await ref.set(obj); return ref.id;},
+    async update(id,patch){await col.doc(id).update(patch);}};
+}
+
+/* ---------- 행동 ---------- */
+async function act(fn,okMsg){
+  if(ui.busy)return; ui.busy=true; render();
+  try{await fn(); ui.msg=okMsg||"";}
+  catch(e){ui.msg="저장하지 못했습니다. "+(e&&e.code==="permission_denied"?"이 페이지에 쓰기 권한이 없습니다. 공유한 사람에게 권한을 받아 주세요.":"잠시 뒤 다시 눌러 주세요.");}
+  ui.busy=false; ui.confirm=null; render();
+}
+function checkIn(c,date,smoked){
+  const patch={checks:{[date]:{smoked,verdict:smoked?false:null}}};
+  if(smoked){patch.status="failed";patch.failedOn=date;}
+  return act(()=>store.update(c.id,patch),smoked?"기록했습니다. 화분이 시들었어요.":"기록했습니다. 심판 확인을 기다려요.");
+}
+function judge(c,date,clean){
+  const patch={checks:{[date]:{verdict:clean}}};
+  if(!clean){patch.status="failed";patch.failedOn=date;}
+  return act(()=>store.update(c.id,patch),clean?"금연을 확인했습니다. 화분이 자랐어요.":"피웠음으로 판정했습니다.");
+}
+function restart(c){
+  const d=derive(c); const carried=d.status==="failed"?Math.max(0,d.points-PENALTY):d.points;
+  return act(async()=>{const id=await store.create({nickname:c.nickname,buddyName:c.buddyName,stake:c.stake,target:c.target,days:c.days,
+    startDay:todayOf(c),offset:c.offset||0,status:"active",carried,checks:{},prevId:c.id,owner:c.owner||me,createdAt:Date.now()});
+    await store.update(c.id,{archived:true}); ui.id=id;},"다시 시작했습니다. 이어받은 점수 "+carried+"점.");
+}
+
+/* ---------- 화면 ---------- */
+function flowHTML(c){
+  const amount=c?fmt(c.stake)+"원":"1만~3만 원", target=c?esc(c.target):"정한 사람이나 기부처", who=c?esc(c.nickname):"나";
+  return `<div class="card"><h2>돈은 누구에게 가나요?</h2>
+  <div class="flow" aria-label="돈의 흐름">
+    <div class="box"><b>${who}의 지갑</b>${amount} 그대로</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="box zero"><b>이 서비스</b>0원 보관</div><div class="arrow" aria-hidden="true">→</div>
+    <div class="box to"><b>실패하면</b>${target}</div>
+  </div>
+  <p class="muted" style="margin:0">성공하면 돈은 한 번도 움직이지 않습니다. 실패하면 본인이 <b>직접</b> ${target}(으)로 보내고, 심판이 "보낸 것 확인"을 누릅니다. 운영자는 돈을 만지지 않습니다.</p></div>`;
+}
+function boardHTML(){
+  const list=Object.values(items).filter(c=>!c.archived).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const pots=list.map(c=>{const d=derive(c);return `<button class="pot" data-open="${esc(c.id)}">${plantSVG(d.stageIndex,d.wilted)}<div class="name">${esc(c.nickname)}</div><div class="muted">${d.stage.name} · ${d.status==="failed"?"시듦":d.status==="done"?"완주":d.dayNo+"일차"}</div></button>`;}).join("");
+  return flowHTML(null)+`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>모두의 화분</h2><button class="btn" data-go="new">내 화분 심기</button></div>
+  ${list.length?`<div class="board">${pots}</div>`:`<p class="muted">아직 심은 화분이 없습니다. "내 화분 심기"로 첫 도전을 시작해 보세요. 14일, 1만 원이 기본값입니다.</p>`}</div>`;
+}
+function newHTML(){
+  return `<form class="card" id="newform"><a class="back" data-go="board">← 모두의 화분</a><h2>내 화분 심기</h2>
+  <div class="field"><label for="f-nick">내 이름</label><input id="f-nick" required maxlength="20" placeholder="예: 영준"></div>
+  <div class="field"><label for="f-buddy">심판(매일 확인해 줄 친구)</label><input id="f-buddy" required maxlength="20" placeholder="예: 민수"></div>
+  <div class="row"><div class="field" style="flex:1;min-width:120px"><label for="f-stake">보증금(원)</label><input id="f-stake" type="number" min="1000" max="100000" step="1000" value="10000"></div>
+  <div class="field" style="flex:1;min-width:120px"><label for="f-days">기간</label><select id="f-days"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select></div></div>
+  <div class="field"><label for="f-target">실패하면 보낼 곳</label><input id="f-target" required maxlength="40" placeholder="예: 민수에게 송금, 또는 ○○ 기부"></div>
+  <p class="muted" style="margin:0">돈은 지금 내지 않습니다. 실패했을 때 본인이 직접 보낼 곳만 정해 둡니다.</p>
+  <button class="btn" type="submit">심기</button></form>`;
+}
+function detailHTML(c){
+  const d=derive(c), checks=c.checks||{};
+  let cells=""; for(let i=0;i<c.days;i++){const day=addDays(c.startDay,i), x=checks[day];
+    const cls=!x?"":x.smoked||x.verdict===false?"smoke":x.verdict===true?"clean":"wait";
+    cells+=`<div class="day ${cls} ${day===d.t?"today":""}" title="${day}">${i+1}</div>`;}
+  let me_="", buddy="";
+  if(d.status==="active"){
+    if(ui.confirm==="smoke"){me_=`<div class="confirm"><b>피웠다고 기록하면 이번 도전은 끝나고 화분이 시듭니다.</b><span class="muted">약속대로 ${fmt(c.stake)}원을 ${esc(c.target)}(으)로 보내야 합니다.</span><div class="row"><button class="btn bad" data-act="smoke-yes">네, 피웠어요</button><button class="btn ghost" data-act="cancel">취소</button></div></div>`;}
+    else if(d.canToday){me_=`<div class="row"><button class="btn" data-act="clean-today">오늘 안 피웠어요</button><button class="btn bad" data-act="smoke">피웠어요</button></div>`;}
+    else me_=`<p class="okmsg" style="margin:0">오늘(${d.dayNo}일차)은 기록했습니다.</p>`;
+    if(d.canYesterday&&ui.confirm!=="smoke")me_+=`<button class="btn ghost" data-act="clean-yesterday">어제도 안 피웠어요(깜빡한 기록)</button>`;
+    if(d.pending)me_+=`<p class="muted" style="margin:0">심판 확인을 기다리는 날 ${d.pending}일. 확인돼야 화분이 자랍니다.</p>`;
+    const pend=Object.keys(checks).sort().filter(k=>!checks[k].smoked&&checks[k].verdict==null);
+    buddy=pend.length?pend.map(k=>`<div class="row" style="align-items:center;justify-content:space-between"><span>${diff(k,c.startDay)+1}일차 (${k.slice(5)})</span><span class="row"><button class="btn" data-judge="${k}" data-v="1">안 피웠음</button><button class="btn bad" data-judge="${k}" data-v="0">피웠음</button></span></div>`).join(""):`<p class="muted" style="margin:0">확인할 날이 없습니다. ${esc(c.nickname)}이(가) 기록하면 여기에 뜹니다.</p>`;
+  }
+  let end="";
+  if(d.status==="failed"){
+    end=`<div class="alert"><b>이번 도전은 시들었습니다.</b><br>약속: ${fmt(c.stake)}원 → ${esc(c.target)}<br>${c.paid?"심판이 송금을 확인했습니다. 점수 "+PENALTY+"점만 빼고 다시 키울 수 있어요.":"본인이 직접 보낸 뒤, 심판이 확인하면 다시 시작할 수 있어요."}</div>`;
+    me_=c.paid?`<button class="btn" data-act="restart">다시 심기</button>`:`<p class="muted" style="margin:0">심판의 송금 확인을 기다리는 중입니다.</p>`;
+    buddy=c.paid?`<p class="okmsg" style="margin:0">송금 확인 완료.</p>`:`<button class="btn" data-act="paid">${esc(c.nickname)}이(가) 보낸 것 확인함</button>`;
+  }
+  if(d.status==="done"){
+    end=`<div class="okmsg"><b>${c.days}일 완주!</b> 보증금 ${fmt(c.stake)}원은 그대로 ${esc(c.nickname)}의 지갑에 있습니다. 아낀 담뱃값 약 ${fmt(d.clean*PACK)}원(하루 ${fmt(PACK)}원 가정).</div>`;
+    me_=`<button class="btn" data-act="restart">다음 도전 이어가기</button>`; buddy=`<p class="muted" style="margin:0">완주한 도전입니다.</p>`;
+  }
+  return `<div class="card"><a class="back" data-go="board">← 모두의 화분</a>
+    <div class="big-plant grow">${plantSVG(d.stageIndex,d.wilted)}</div>
+    <h2 style="text-align:center">${esc(c.nickname)}의 ${d.stage.name}${d.wilted?" (시듦)":""}</h2>
+    <p class="muted" style="text-align:center;margin:0">${d.toNext>0&&!d.wilted?`다음 단계(${STAGES[d.stageIndex+1].name})까지 확인된 금연 ${d.toNext}일`:d.wilted&&d.status!=="failed"?"지난번에 시들었지만 다시 자라는 중":d.stageIndex===STAGES.length-1?"마지막 단계, 숲입니다":""}</p>
+    <div class="stats"><div><b>${d.points}</b>성장 점수</div><div><b>${d.streak}</b>연속 확인일</div><div><b>${fmt(c.stake)}</b>걸린 원</div></div>
+    <div class="days" aria-label="날짜별 기록">${cells}</div>
+    <p class="muted" style="margin:0">초록 = 심판 확인 · 점선 = 확인 대기 · 빨강 = 피움 · 파란 테두리 = 오늘(${d.dayNo}일차)</p>
+  </div>
+  ${ui.msg?`<div class="okmsg" role="status">${esc(ui.msg)}</div>`:""}
+  ${end}
+  <div class="card"><div class="tabs" role="tablist"><button role="tab" aria-selected="${ui.tab==="me"}" data-tab="me">${esc(c.nickname)} 화면</button><button role="tab" aria-selected="${ui.tab==="buddy"}" data-tab="buddy">심판 ${esc(c.buddyName)} 화면</button></div>
+    ${ui.tab==="me"?me_:buddy}</div>
+  ${flowHTML(c)}
+  <div class="card"><h2>데모 도구</h2><p class="muted" style="margin:0">14일을 기다리지 않고 흐름을 보려면 날짜를 하루씩 넘겨 보세요. 실제 서비스에는 없는 버튼입니다.</p>
+    <div class="row"><button class="btn ghost" data-act="skip">하루 넘기기 →</button></div></div>`;
+}
+function render(){
+  const c=ui.id&&items[ui.id];
+  if(ui.screen==="detail"&&c)$view.innerHTML=detailHTML(c);
+  else if(ui.screen==="new")$view.innerHTML=newHTML();
+  else{ui.screen="board";$view.innerHTML=boardHTML();}
+  $view.querySelectorAll("button.btn").forEach(b=>{if(ui.busy)b.disabled=true;});
+}
+
+$view.addEventListener("click",e=>{
+  const t=e.target.closest("[data-go],[data-open],[data-act],[data-judge],[data-tab]"); if(!t)return;
+  const c=ui.id&&items[ui.id];
+  if(t.dataset.go){ui.screen=t.dataset.go;ui.msg="";ui.confirm=null;render();window.scrollTo(0,0);return;}
+  if(t.dataset.open){ui.screen="detail";ui.id=t.dataset.open;ui.tab="me";ui.msg="";render();window.scrollTo(0,0);return;}
+  if(t.dataset.tab){ui.tab=t.dataset.tab;ui.msg="";render();return;}
+  if(!c)return; const d=derive(c);
+  if(t.dataset.judge)return judge(c,t.dataset.judge,t.dataset.v==="1");
+  switch(t.dataset.act){
+    case "clean-today":return checkIn(c,d.t,false);
+    case "clean-yesterday":return checkIn(c,addDays(d.t,-1),false);
+    case "smoke":ui.confirm="smoke";render();return;
+    case "smoke-yes":return checkIn(c,d.t,true);
+    case "cancel":ui.confirm=null;render();return;
+    case "paid":return act(()=>store.update(c.id,{paid:true}),"송금을 확인했습니다.");
+    case "restart":return restart(c);
+    case "skip":return act(()=>store.update(c.id,{offset:(c.offset||0)+1}),"하루가 지났습니다.");
+  }
+});
+$view.addEventListener("submit",e=>{
+  if(e.target.id!=="newform")return; e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const stake=Math.min(100000,Math.max(1000,parseInt(v("f-stake"),10)||10000));
+  const f={nickname:v("f-nick"),buddyName:v("f-buddy"),target:v("f-target"),days:parseInt(v("f-days"),10)};
+  if(!f.nickname||!f.buddyName||!f.target)return;
+  act(async()=>{const id=await store.create({...f,stake,
+    startDay:seoulToday(),offset:0,status:"active",carried:0,checks:{},owner:me,createdAt:Date.now()});
+    ui.screen="detail";ui.id=id;ui.tab="me";},"심었습니다. 심판에게 이 페이지를 보내 주세요.");
+});
+
+/* ---------- 시작 ---------- */
+function startWith(s,note){
+  store=s; $mode.textContent=note;
+  let timer=setTimeout(()=>{$mode.textContent="공유 기록에 아직 연결하지 못했습니다. 잠시 뒤 다시 열어 주세요.";},10000);
+  s.listen(o=>{clearTimeout(timer);items=o;render();},()=>{clearTimeout(timer);startWith(localStore(),"공유 기록을 쓸 수 없어 이 기기에만 저장합니다.");});
+}
+render();
+(async()=>{
+  let db=null,user=null;
+  try{[db,user]=await Promise.all([window.claude?.use?.("db")??null,window.claude?.use?.("user")??null]);}catch(e){}
+  if(user){try{me=await user.id();}catch(e){}}
+  if(db)startWith(dbStore(db),"모두의 화분이 공유됩니다. 이 페이지를 연 친구들이 같은 화분을 봅니다.");
+  else startWith(localStore(),"로그인하지 않은 상태라 이 기기에만 저장됩니다. 친구와 같이 쓰려면 claude.ai에 로그인해서 열어 주세요.");
+})();
+})();
+</script>
