@@ -1,7 +1,44 @@
-# 금연 보증금 (quit-stake) MVP
+<div align="center">
+  <h1>🌱 금연 보증금 (quit-stake) MVP</h1>
+  <p><a href="https://github.com/happyzerojun/quit-stake/actions/workflows/ci.yml"><img src="https://github.com/happyzerojun/quit-stake/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a></p>
+  <p><strong>보증금을 걸고 금연하고, 심판(친구)이 확인한 날만큼 캐릭터가 자라는 웹 서비스</strong></p>
+  <p>🧪 <b>테스트</b> 13개 &nbsp;·&nbsp; 💾 H2 파일 DB, 저사양 실행 시 RSS 약 310MB</p>
+</div>
 
-보증금을 걸고 금연하고, 심판(친구)이 확인한 날만큼 캐릭터가 자란다.
-**돈은 서비스가 맡지 않는다.** 금액과 "실패하면 보낼 곳"을 기록만 하고, 실패하면 본인이 직접 보낸 뒤 심판이 "보낸 것 확인"을 누른다. (유사수신·전자금융 규제를 피하려는 구조. 법률 확인은 별도로 필요하다.)
+**돈은 서비스가 맡지 않아요.** 금액과 "실패하면 보낼 곳"을 기록만 하고, 실패하면 본인이 직접 보낸 뒤 심판이 "보낸 것 확인"을 눌러요(유사수신·전자금융 규제를 피하려는 구조. 법률 확인은 별도로 필요해요).
+
+## 🎯 한눈에 보기
+
+| 문제 | 해결 | 증거 (테스트) |
+|---|---|---|
+| 기록 버튼을 **따닥 두 번** 누르면 같은 날 기록이 두 개 | `(challenge_id, check_date)` 유니크 제약 | `동시에_두번_눌러도_기록은_하나만_남는다` |
+| 본인과 심판이 **동시에** 도전 상태를 바꾼다 | `@Version` 낙관적 락으로 한쪽 거절 | – |
+| "피웠어요" 기록과 실패 처리 중 **한쪽만 저장** | 기록 저장과 실패 처리를 한 트랜잭션으로 | `피웠다고_기록하면_실패하고_정산확인_전엔_재시작_불가` |
+| 본인 신고만으로는 **믿을 수 없다** | 심판이 확인한 날만 성장 점수로 인정 | `심판이_확인해야_성장점수로_인정된다` |
+| 완주 처리를 위해 **스케줄러를 상주**시키면 저사양에서 부담 | 화면을 열 때 지연 처리 (상주 작업 0개) | `기간이_지나고_대기가_없으면_완주처리된다` |
+
+## 💻 Tech Stack
+
+| 구분 | 기술 |
+|---|---|
+| **Backend** | ![Java 17](https://img.shields.io/badge/Java_17-007396?style=flat&logo=openjdk&logoColor=white) ![Spring Boot 3.4](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=flat&logo=springboot&logoColor=white) ![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=flat&logo=spring&logoColor=white) ![Gradle](https://img.shields.io/badge/Gradle-02303A?style=flat&logo=gradle&logoColor=white) |
+| **Database** | ![H2](https://img.shields.io/badge/H2_파일_DB-09476B?style=flat&logo=h2database&logoColor=white) |
+| **Frontend** | ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-005F0F?style=flat&logo=thymeleaf&logoColor=white) |
+| **Test / CI** | ![JUnit5](https://img.shields.io/badge/JUnit5-25A162?style=flat&logo=junit5&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white) |
+
+## ✨ 화면
+
+**▶ 내레이션 시연 영상 (39초, 목소리·배경음 포함)**
+
+https://github.com/user-attachments/assets/6290851a-21a3-48f5-b4ea-a4d58a0fc5ef
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
+
+**GIF**
+
+`./gradlew bootRun`으로 띄운 앱을 자동으로 조작해 녹화했어요. 도전 만들기 → 오늘 기록(심판 확인 대기) → 심판 링크에서 "안 피웠음" → 씨앗이 새싹으로 자라는 순서예요. 영상: [docs/demo/demo.mp4](docs/demo/demo.mp4)
+
+<img src="docs/demo/demo.gif" width="360" alt="금연 보증금 시연"/>
 
 ## 실행 (맥·윈도우 공통, 설치는 JDK 17 이상만)
 ```bash
